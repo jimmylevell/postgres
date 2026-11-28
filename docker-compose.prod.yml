@@ -4,8 +4,6 @@ services:
     image: ghcr.io/jimmylevell/postgres/levell_postgres:latest
     networks:
       - levell
-    ports:
-      - "5432:5432"
     environment:
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
     secrets:
