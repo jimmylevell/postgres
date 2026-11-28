@@ -3,13 +3,12 @@
 # levell postgres - BASE
 ###############################################################################################
 ###############################################################################################
-FROM postgres:14.7-bullseye AS levell-postgres-base
+# Stay on PostgreSQL major 14 (the production data volume is a PG14 cluster).
+# Debian 11 "bullseye" is end-of-life and its security pool is gone from the
+# mirrors, so use the supported Debian 12 "bookworm" variant.
+FROM postgres:14-bookworm AS levell-postgres-base
 
 RUN mkdir -p /docker
-
-# The stock postgres:14.7 image on Bullseye includes an old pgdg apt source that
-# no longer exposes a valid Release file. Remove it before refreshing package indexes.
-RUN rm -f /etc/apt/sources.list.d/pgdg.list /etc/apt/sources.list.d/pgdg.sources
 
 # update the image
 RUN apt-get update \
@@ -27,7 +26,7 @@ RUN apt-get update \
 FROM levell-postgres-base AS levell-postgres-deploy
 
 # Install citus
-RUN apt-get -y install curl
+RUN apt-get update && apt-get -y install --no-install-recommends curl ca-certificates
 RUN curl https://install.citusdata.com/community/deb.sh > add-citus-repo.sh
 RUN bash add-citus-repo.sh
 RUN apt-get -y install postgresql-13-citus-10.2
