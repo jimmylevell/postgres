@@ -6,7 +6,7 @@
 # Stay on PostgreSQL major 14 (the production data volume is a PG14 cluster).
 # Debian 11 "bullseye" is end-of-life and its security pool is gone from the
 # mirrors, so use the supported Debian 12 "bookworm" variant.
-FROM postgres:14-bookworm AS levell-postgres-base
+FROM postgres:19-bookworm AS levell-postgres-base
 
 RUN mkdir -p /docker
 
