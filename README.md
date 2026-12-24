@@ -43,7 +43,21 @@ Access URL: none
 - levell - access to levell services
 
 ### Attached volumes
-postgresdata: postgres data
+postgresdata19: postgres data (PostgreSQL 19), mounted at /var/lib/postgresql
+
+The volume is external and has to exist before the first deployment:
+```
+docker volume create postgresdata19
+```
+
+### Major version upgrades
+A new major version cannot read the data volume of the previous one, and every push to master
+deploys to production. Do not merge a major version bump on its own:
+1. Dump the cluster with `pg_dumpall` of the new version
+2. Create a new volume (e.g. postgresdata20) and reference it in docker-compose.prod.yml
+3. Change the base image in the Dockerfile and the image tag in action.yml and docker-compose.prod.yml
+4. Stop the applications, take a final dump, deploy and restore the dump
+5. Keep the old volume until the new version is verified
 
 ### Environment variables
 #### Secret for postgres user

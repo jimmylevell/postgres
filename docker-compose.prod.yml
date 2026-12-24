@@ -1,7 +1,7 @@
 version: '3.9'
 services:
   levell-postgres:
-    image: ghcr.io/jimmylevell/postgres/levell_postgres:latest
+    image: ghcr.io/jimmylevell/postgres/levell_postgres:19
     networks:
       - levell
     environment:
@@ -9,7 +9,7 @@ services:
     secrets:
       - postgres_password
     volumes:
-      - postgresdata:/var/lib/postgresql/data
+      - postgresdata19:/var/lib/postgresql
     deploy:
       replicas: 1
       update_config:
@@ -55,10 +55,11 @@ services:
       - levell
     environment:
       - POSTGRES_HOST=levell-postgres
-      - POSTGRES_DB=rally_database,thilo,shlink_database
+      - POSTGRES_DB=postgres # only used to connect, the cluster dump contains all databases and roles
+      - POSTGRES_CLUSTER=TRUE
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
-      - POSTGRES_EXTRA_OPTS=-Z6 --schema=public --blobs
+      - POSTGRES_EXTRA_OPTS= # must stay empty, pg_dumpall does not accept the pg_dump defaults
       - SCHEDULE=@daily
       - BACKUP_KEEP_DAYS=7
       - BACKUP_KEEP_WEEKS=4
@@ -83,7 +84,7 @@ networks:
     external: true
 
 volumes:
-  postgresdata:
+  postgresdata19:
     external: true
   postgresbackup:
     external: true

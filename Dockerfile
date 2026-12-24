@@ -3,10 +3,9 @@
 # levell postgres - BASE
 ###############################################################################################
 ###############################################################################################
-# Stay on PostgreSQL major 14 (the production data volume is a PG14 cluster).
-# Debian 11 "bullseye" is end-of-life and its security pool is gone from the
-# mirrors, so use the supported Debian 12 "bookworm" variant.
-FROM postgres:14-bookworm AS levell-postgres-base
+# The production data volume (postgresdata19) is a PG19 cluster. Do not bump the
+# major version without a dump and restore into a new volume, see README.md.
+FROM postgres:19-bookworm AS levell-postgres-base
 
 RUN mkdir -p /docker
 
@@ -24,15 +23,6 @@ RUN apt-get update \
 # levell postgres - PRODUCTION
 ###############################################################################################
 FROM levell-postgres-base AS levell-postgres-deploy
-
-# Install citus
-RUN apt-get update && apt-get -y install --no-install-recommends curl ca-certificates
-RUN curl https://install.citusdata.com/community/deb.sh > add-citus-repo.sh
-RUN bash add-citus-repo.sh
-RUN apt-get -y install postgresql-13-citus-10.2
-
-# enable citus
-RUN echo "shared_preload_libraries='citus'" >> /usr/share/postgresql/13/postgresql.conf.sample
 
 COPY docker/entrypoint_postgres.sh /docker-entrypoint-initdb.d/
 RUN chmod +x /docker-entrypoint-initdb.d/entrypoint_postgres.sh
