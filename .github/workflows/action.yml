@@ -44,7 +44,7 @@ jobs:
           push: true
           target: levell-postgres-deploy
           tags: |
-            ghcr.io/jimmylevell/postgres/levell_postgres:latest
+            ghcr.io/jimmylevell/postgres/levell_postgres:19
       -
         name: Build and push levell pgadmin docker
         uses: docker/build-push-action@v7
