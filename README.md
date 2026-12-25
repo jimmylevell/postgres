@@ -13,6 +13,7 @@ Base image: postgres
 Exposed ports: 5432
 Additional installed resources:
 - Troubleshooting: vim, net-tools, dos2unix
+- Extension: pgvector (used by AFFiNE). Enable it per database with `CREATE EXTENSION vector;`
 
 ## pgadmin
 Base image: dpage/pgadmin4
@@ -55,7 +56,7 @@ A new major version cannot read the data volume of the previous one, and every p
 deploys to production. Do not merge a major version bump on its own:
 1. Dump the cluster with `pg_dumpall` of the new version
 2. Create a new volume (e.g. postgresdata20) and reference it in docker-compose.prod.yml
-3. Change the base image in the Dockerfile and the image tag in action.yml and docker-compose.prod.yml
+3. Change the base image and the postgresql-XX-pgvector package in the Dockerfile and the image tag in action.yml and docker-compose.prod.yml
 4. Stop the applications, take a final dump, deploy and restore the dump
 5. Keep the old volume until the new version is verified
 
